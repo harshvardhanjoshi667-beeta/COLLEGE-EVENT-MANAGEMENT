@@ -1,0 +1,6 @@
+{
+  "name": "CampusPulse — College Event Management System",
+  "description": "A full-stack college event management web application where students discover and register for campus events and organizers create and manage schedules and attendee rosters.",
+  "requestFramePermissions": ["microphone", "camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

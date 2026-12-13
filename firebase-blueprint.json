@@ -1,0 +1,132 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "CampusPulse user profile stored in Cloud Firestore, linked 1:1 with a verified Firebase Authentication UID.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Authentication UID matching the document ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "description": "Full display name of the student or organizer.",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Verified user email address.",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "photoURL": {
+          "type": "string",
+          "description": "Optional profile avatar URL from Firebase Auth (or empty string if none).",
+          "maxLength": 512
+        },
+        "role": {
+          "type": "string",
+          "enum": ["student", "admin"],
+          "description": "CampusPulse user role (always 'student' on self-registration)."
+        },
+        "department": {
+          "type": "string",
+          "description": "Academic department or student club.",
+          "maxLength": 80
+        },
+        "year": {
+          "type": "string",
+          "description": "Academic year (e.g., 2nd Year) or Organizer.",
+          "maxLength": 40
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Firestore server timestamp recorded when the profile was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Firestore server timestamp recorded on the latest profile update."
+        }
+      },
+      "required": ["uid", "name", "email", "photoURL", "role", "department", "year", "createdAt", "updatedAt"]
+    },
+    "DebugLog": {
+      "title": "Debug Log",
+      "description": "Append-only Firestore diagnostic log created by an authenticated, verified user.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Authentication UID of the user running diagnostics.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Authenticated user email address.",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "emailVerified": {
+          "type": "boolean",
+          "description": "Whether the Firebase Auth user email is verified."
+        },
+        "signedIn": {
+          "type": "boolean",
+          "description": "Whether a Firebase Auth user was signed in."
+        },
+        "projectId": {
+          "type": "string",
+          "description": "Active Firebase project ID.",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "databaseId": {
+          "type": "string",
+          "description": "Active Firestore database ID.",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "clientTimestamp": {
+          "type": "string",
+          "format": "date-time",
+          "description": "ISO timestamp generated on the client.",
+          "minLength": 10,
+          "maxLength": 64
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Firestore server timestamp recorded on creation."
+        },
+        "source": {
+          "type": "string",
+          "description": "Identifier of the diagnostic utility that generated the log.",
+          "minLength": 1,
+          "maxLength": 64
+        }
+      },
+      "required": ["uid", "email", "emailVerified", "signedIn", "projectId", "databaseId", "clientTimestamp", "createdAt", "source"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profiles containing PII (email, name, photoURL, department, year). Accessible only by the authenticated owner or bootstrapped admin."
+    },
+    "/debug_logs/{logId}": {
+      "schema": { "$ref": "#/entities/DebugLog" },
+      "description": "Append-only diagnostic write records created by verified authenticated users to verify Auth + Firestore connectivity."
+    }
+  }
+}
