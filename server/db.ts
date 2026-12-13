@@ -1,6 +1,8 @@
 import Database from 'better-sqlite3';
 import bcrypt from 'bcryptjs';
 import { randomUUID } from 'crypto';
+import fs from 'fs';
+import os from 'os';
 import path from 'path';
 
 export function createTicketId(): string {
@@ -10,14 +12,28 @@ export function createTicketId(): string {
 /**
  * SQLite database initialization for CampusPulse.
  * Uses better-sqlite3 for fast, synchronous, zero-configuration relational persistence.
- * The database file is stored locally at ./campus_events.db.
+ * On Vercel Serverless Functions (where the project root is read-only), stores the
+ * SQLite database in os.tmpdir() (/tmp/campus_events.db) unless DATABASE_PATH is set.
  */
-const DB_PATH = path.resolve(process.cwd(), 'campus_events.db');
+const DB_PATH = process.env.DATABASE_PATH
+  ? path.resolve(process.env.DATABASE_PATH)
+  : process.env.VERCEL
+    ? path.join(os.tmpdir(), 'campus_events.db')
+    : path.resolve(process.cwd(), 'campus_events.db');
+
+fs.mkdirSync(path.dirname(DB_PATH), { recursive: true });
+
 export const db = new Database(DB_PATH);
 
 // Enforce foreign key constraints and improve concurrent read/write reliability
 db.pragma('foreign_keys = ON');
-db.pragma('journal_mode = WAL');
+try {
+  db.pragma('journal_mode = WAL');
+} catch {
+  // Fallback to default journal mode on filesystems without WAL mmap support
+}
+
+let dbInitialized = false;
 
 /**
  * Create relational tables if they do not already exist:
@@ -26,6 +42,9 @@ db.pragma('journal_mode = WAL');
  * 3. registrations — Join table linking users and events with a UNIQUE(event_id, user_id) guard
  */
 export function initializeDatabase(): void {
+  if (dbInitialized) {
+    return;
+  }
   db.exec(`
     CREATE TABLE IF NOT EXISTS users (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -92,6 +111,7 @@ export function initializeDatabase(): void {
   ensurePrimaryAdminAccount();
   ensureAnalyticsSeedHistory();
   ensureTicketsForRegistrations();
+  dbInitialized = true;
 }
 
 /**

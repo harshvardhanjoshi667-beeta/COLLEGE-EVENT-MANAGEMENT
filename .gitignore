@@ -6,3 +6,7 @@ coverage/
 *.log
 .env*
 !.env.example
+.vercel
+campus_events.db
+campus_events.db-shm
+campus_events.db-wal

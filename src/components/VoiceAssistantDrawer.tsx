@@ -332,7 +332,11 @@ export function VoiceAssistantDrawer({
       };
 
       ws.onerror = () => {
-        setError('Unable to reach the live voice server. Please try again.');
+        setError(
+          isConnectedRef.current
+            ? 'Live voice connection was interrupted. Please try again.'
+            : 'Live voice requires a persistent WebSocket server and is unavailable on serverless hosts like Vercel. Use Campus Chat instead.'
+        );
         cleanupSession();
       };
 
