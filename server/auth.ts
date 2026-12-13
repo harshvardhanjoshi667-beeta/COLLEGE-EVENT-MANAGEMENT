@@ -78,10 +78,14 @@ export async function verifyFirebaseIdToken(idToken: string): Promise<VerifiedFi
     algorithms: ['RS256'],
     audience: FIREBASE_PROJECT_ID,
     issuer: `https://securetoken.google.com/${FIREBASE_PROJECT_ID}`,
-  }) as { sub?: string; email?: string; name?: string };
+  }) as { sub?: string; email?: string; name?: string; email_verified?: boolean };
 
   if (!verified.sub || !verified.email) {
     throw new Error('Firebase ID token is missing required user identity claims.');
+  }
+
+  if (verified.email_verified !== true) {
+    throw new Error('Email address is not verified. Please verify your email first.');
   }
 
   return {
